@@ -1,0 +1,606 @@
+GEMINI_API_KEY=PLACEHOLDER_API_KEY
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+
+import React, { useState } from 'react';
+import { Stage, NavItem } from './types';
+import { BookOpen, History, Lightbulb, GraduationCap, MessageCircle, Menu, X, FileDown, School } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+// Components
+import StageIntro from './components/StageIntro';
+import StageConcepts from './components/StageConcepts';
+import StageHistory from './components/StageHistory';
+import StageApplication from './components/StageApplication';
+import StageConclusion from './components/StageConclusion';
+
+const MotionDiv = motion.div as any;
+
+const NAV_ITEMS: NavItem[] = [
+  { id: Stage.INTRO, label: 'الافتتاح والقصة', icon: BookOpen },
+  { id: Stage.CONCEPTS, label: 'المفاهيم والأركان', icon: Lightbulb },
+  { id: Stage.HISTORY, label: 'شجرة التصنيف', icon: History },
+  { id: Stage.APPLICATION, label: 'لعبة الفرز', icon: GraduationCap },
+  { id: Stage.CONCLUSION, label: 'الختام والتقييم', icon: MessageCircle },
+];
+
+const App: React.FC = () => {
+  const [currentStage, setCurrentStage] = useState<Stage>(Stage.INTRO);
+  const [isSidebarOpen, setSidebarOpen] = useState(false);
+
+  const renderStage = () => {
+    switch (currentStage) {
+      case Stage.INTRO: return <StageIntro />;
+      case Stage.CONCEPTS: return <StageConcepts />;
+      case Stage.HISTORY: return <StageHistory />;
+      case Stage.APPLICATION: return <StageApplication />;
+      case Stage.CONCLUSION: return <StageConclusion />;
+      default: return <StageIntro />;
+    }
+  };
+
+  const currentIndex = NAV_ITEMS.findIndex(i => i.id === currentStage);
+  const progressPercentage = ((currentIndex + 1) / NAV_ITEMS.length) * 100;
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col font-tajawal text-slate-900 selection:bg-amber-100 selection:text-slate-900 dir-rtl">
+      
+      {/* Mobile Header - Fixed Menu Alignment to Right */}
+      <div className="lg:hidden bg-white shadow-sm p-4 flex justify-between items-center sticky top-0 z-50">
+        <h1 className="font-bold text-lg text-slate-900">مدخل للشركات التجارية</h1>
+        {/* Menu Button on the Right */}
+        <button onClick={() => setSidebarOpen(!isSidebarOpen)} className="text-slate-800 p-2 hover:bg-slate-100 rounded-lg transition">
+          {isSidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        </button>
+      </div>
+
+      <div className="flex flex-1 container mx-auto max-w-7xl p-4 lg:p-8 gap-8 relative">
+        
+        {/* Sidebar Navigation */}
+        <aside className={`
+          fixed inset-y-0 right-0 z-40 w-72 bg-white shadow-2xl transform transition-transform duration-300 ease-in-out lg:translate-x-0 lg:static lg:shadow-none lg:bg-transparent lg:w-64 flex flex-col
+          ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'}
+        `}>
+          <div className="h-full flex flex-col p-6 lg:p-0 bg-white lg:bg-transparent">
+             <div className="mb-8 hidden lg:block">
+               <div className="flex items-center gap-2 mb-2">
+                 <School className="w-8 h-8 text-amber-500" />
+                 <h1 className="text-2xl font-extrabold text-slate-900">الشركات التجارية</h1>
+               </div>
+               <p className="text-sm text-slate-500 font-medium text-right">محاضرة تفاعلية</p>
+             </div>
+
+             <nav className="space-y-3 flex-1">
+               {NAV_ITEMS.map((item) => {
+                 const isActive = currentStage === item.id;
+                 return (
+                   <button
+                     key={item.id}
+                     onClick={() => {
+                       setCurrentStage(item.id);
+                       setSidebarOpen(false);
+                     }}
+                     className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 text-right font-bold ${
+                       isActive 
+                         ? 'bg-slate-900 text-white shadow-lg shadow-slate-300 border-r-4 border-amber-500' 
+                         : 'text-slate-600 hover:bg-white hover:text-slate-900 hover:shadow-sm'
+                     }`}
+                   >
+                     <item.icon className={`w-5 h-5 ${isActive ? 'text-amber-400' : 'text-slate-400'}`} />
+                     <span>{item.label}</span>
+                   </button>
+                 );
+               })}
+             </nav>
+
+             <div className="space-y-6 mt-auto">
+                {/* Progress Bar */}
+                <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-sm">
+                    <div className="flex justify-between items-center mb-2">
+                        <span className="text-xs font-bold text-slate-400 uppercase">التقدم</span>
+                        <span className="text-xs font-bold text-slate-900">{Math.round(progressPercentage)}%</span>
+                    </div>
+                    <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div 
+                        className="bg-amber-500 h-full rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(245,158,11,0.5)]"
+                        style={{ width: `${progressPercentage}%` }}
+                    ></div>
+                    </div>
+                </div>
+             </div>
+          </div>
+        </aside>
+
+        {/* Overlay for mobile */}
+        {isSidebarOpen && (
+          <div 
+            className="fixed inset-0 bg-slate-900/40 z-30 lg:hidden backdrop-blur-sm"
+            onClick={() => setSidebarOpen(false)}
+          ></div>
+        )}
+
+        {/* Main Content Area */}
+        <main className="flex-1 min-w-0">
+          <AnimatePresence mode="wait">
+            <MotionDiv
+              key={currentStage}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.4, ease: "easeOut" }}
+              className="h-full"
+            >
+              {renderStage()}
+            </MotionDiv>
+          </AnimatePresence>
+        </main>
+
+      </div>
+    </div>
+  );
+};
+
+export default App;
+
+
+import { TimelineEvent, QuizQuestion } from './types';
+import { BookOpen, Users, Gavel, Briefcase, Building2, Scale, ShieldCheck } from 'lucide-react';
+
+export const LECTURE_DATA = {
+  headerTitle: "الجمهورية الجزائرية الديمقراطية الشعبية",
+  ministry: "وزارة التعليم العالي والبحث العلمي",
+  objectives: [
+    { id: 1, icon: Scale, title: "التحليل القانوني", text: "استيعاب الطبيعة المزدوجة للشركة (عقد ونظام) والتمييز بينهما." },
+    { id: 2, icon: Users, title: "التحليل الركني", text: "تفكيك الأركان الموضوعية والشكلية لعقد الشركة وفق المادة 544." },
+    { id: 3, icon: Building2, title: "التكييف العملي", text: "القدرة على التمييز الدقيق بين الشركات المدنية والتجارية." }
+  ]
+};
+
+export const THINKING_QUESTIONS = {
+  definition: {
+    question: "هل يعتبر (المقهى) الذي يديره ثلاثة إخوة دون كتابة عقد رسمي شركة تجارية؟ ولماذا؟",
+    hint: "تذكر أهمية الركن الشكلي (الكتابة والقيد) لاكتساب الشخصية المعنوية."
+  },
+  pillars: {
+    question: "لماذا استبعد المشرع الحصة بالعمل (الصناعية) من تكوين رأس المال في شركات المساهمة؟",
+    hint: "رأس المال هو الضمان العام للدائنين، فهل العمل قابل للحجز عليه؟"
+  }
+};
+
+export const LOCKED_QUESTIONS = [
+  { q: "ما هو الفرق الجوهري بين شركة المحاصة وباقي الشركات التجارية؟", a: "شركة المحاصة هي الشركة الوحيدة التي لا تتمتع بالشخصية المعنوية ولا تخضع للقيد في السجل التجاري، وهي شركة مستترة." },
+  { q: "هل يجوز الحجز على أموال الشريك الخاصة في شركة التضامن؟", a: "نعم، لأن الشريك في شركة التضامن مسؤول مسؤولية شخصية وتضامنية ومطلقة عن ديون الشركة." },
+  { q: "كيف يعوض الدائنون في حال إفلاس شركة المساهمة؟", a: "تقتصر ضماناتهم على أصول الشركة فقط، ولا تمتد إلى الأموال الخاصة للمساهمين لأن مسؤوليتهم محدودة بقدر مساهماتهم." },
+  { q: "ما أثر بطلان عقد الشركة لعدم الكتابة الرسمية؟", a: "يترتب عليه البطلان المطلق، ولكن تجاه الغير تعتبر 'شركة فعلية' حماية للظاهر وضماناً للحقوق المكتسبة." },
+  { q: "هل يمكن لشركة ذات المسؤولية المحدودة ممارسة نشاط البنوك؟", a: "لا، يحظر القانون على شركات الـ SARL ممارسة أعمال البنوك والتأمين والادخار، التي تشترط شكل شركة مساهمة." }
+];
+
+export const GLOSSARY_TERMS: Record<string, { title: string; definition: string; patterns: string[] }> = {
+  commercial_company: {
+    title: 'المادة 544 (الشكلية التجارية)',
+    definition: 'نص المادة 544 تجاري: "تعد شركات التضامن وشركات التوصية والشركات ذات المسؤولية المحدودة وشركات المساهمة، تجارية بحكم شكلها ومهما يكن موضوعها."',
+    patterns: ['الشركة التجارية', 'الشركات التجارية', 'المادة 544', 'شركة تجارية', 'شركات تجارية', 'شكلية تجارية', 'تجارية بحكم شكلها']
+  },
+  civil_company: {
+    title: 'الشركة المدنية',
+    definition: 'هي الشركة التي تمارس نشاطاً مدنياً (فلاحة، مهن حرة) ولا تتخذ أحد الأشكال التجارية المنصوص عليها في المادة 544. تخضع للقانون المدني ولا يكتسب الشركاء فيها صفة التاجر.',
+    patterns: ['الشركة المدنية', 'شركات مدنية', 'نشاطاً مدنياً', 'شركة مدنية', 'مهن حرة']
+  },
+  snc: {
+    title: 'شركة التضامن (المادة 551)',
+    definition: 'نص المادة 551 تجاري: "للشركاء بالتضامن صفة التاجر وهم مسؤولون من غير تحديد وبالتضامن عن ديون الشركة." تأخذ عنواناً يتألف من أسماء جميع الشركاء أو بعضهم.',
+    patterns: ['شركة التضامن', 'S.N.C', 'شركات الأشخاص', 'المادة 551', 'SNC', 'التضامن']
+  },
+  spa: {
+    title: 'شركة المساهمة (المادة 592)',
+    definition: 'نص المادة 592 تجاري: "شركة المساهمة هي الشركة التي ينقسم رأسمالها إلى حصص وتتكون من شركاء لا يتحملون الخسائر إلا بقدر حصتهم. ولا يمكن أن يقل عدد الشركاء عن سبعة (7)."',
+    patterns: ['شركة المساهمة', 'S.P.A', 'شركات الأموال', 'المادة 592', 'SPA', 'المساهمة']
+  },
+  sarl: {
+    title: 'الشركة ذات المسؤولية المحدودة (المادة 564)',
+    definition: 'نص المادة 564 تجاري: "تؤسس الشركة ذات المسؤولية المحدودة من شخص واحد أو عدة أشخاص لا يتحملون الخسائر إلا في حدود ما قدموه من حصص." وهي شركة مختلطة.',
+    patterns: ['الشركة ذات المسؤولية المحدودة', 'S.A.R.L', 'ذ.م.م', 'المادة 564', 'SARL', 'مسؤولية محدودة']
+  },
+  art_416: {
+    title: 'المادة 416 (تعريف الشركة)',
+    definition: 'نص المادة 416 مدني: "الشركة عقد يلتزم بمقتضاه شخصان أو أكثر بأن يساهم كل منهم في نشاط مشترك بتقديم حصة من مال أو عمل، لاقتسام ما قد ينتج عنه من ربح أو خسارة."',
+    patterns: ['المادة 416', 'عقد الشركة', '416', 'الشركة عقد']
+  },
+  legal_personality: {
+    title: 'الشخصية المعنوية (المادة 549)',
+    definition: 'نص المادة 549 تجاري: "لا تتمتع الشركة بالشخصية المعنوية إلا من تاريخ قيدها في السجل التجاري." قبل القيد تعتبر شركة واقع.',
+    patterns: ['الشخصية المعنوية', 'السجل التجاري', 'المادة 549', 'القيد']
+  },
+  contract_theory: {
+    title: 'النظرية العقدية',
+    definition: 'تستند للمادة 416 مدني وتعتبر الشركة عقداً (العقد شريعة المتعاقدين). تسود في مرحلة التأسيس وفي شركات الأشخاص.',
+    patterns: ['النظرية العقدية', 'العقد', 'عقداً']
+  },
+  institution_theory: {
+    title: 'النظرية النظامية',
+    definition: 'تعتبر الشركة نظاماً (Institution) يخضع لقواعد قانونية آمرة لا يجوز الاتفاق على مخالفتها. تسود في شركات الأموال وحماية للغير.',
+    patterns: ['النظرية النظامية', 'النظرية التنظيمية', 'نظام', 'نظاماً']
+  },
+  eurl: {
+    title: 'مؤسسة الشخص الوحيد (EURL)',
+    definition: 'هي شكل خاص من SARL تتكون من شريك واحد فقط (المادة 564 مكرر 1). استثناء على مبدأ تعدد الشركاء (العقد).',
+    patterns: ['EURL', 'الشخص الوحيد', 'ذات الشخص الوحيد']
+  },
+  sas: {
+    title: 'شركة المساهمة البسيطة (SAS)',
+    definition: 'استحدثت بالقانون 22-09 (2022). تتميز بمرونة كبيرة في التنظيم (نظامية وتعاقدية) ويمكن تأسيسها بشريك واحد. موجهة للشركات الناشئة.',
+    patterns: ['SAS', 'المساهمة البسيطة', '22-09']
+  },
+  joint_venture: {
+    title: 'شركة المحاصة',
+    definition: 'شركة مستترة ليس لها شخصية معنوية ولا تقيد في السجل التجاري. تنعقد بين الشركاء فقط.',
+    patterns: ['المحاصة', 'شركة المحاصة']
+  }
+};
+
+export const LECTURE_CONTENT: Record<string, { title: string; text: string[] }> = {
+  intro: {
+    title: "مقدمة",
+    text: [
+      "يأتي هذا المقياس كتوسعة لمعارف طالب القانون الخاص. فالشركة لها أهمية اقتصادية كبيرة باعتبارها تجمعاً لرؤوس الأموال يسمح باستمرارية النشاط وتطوير الاستثمار.",
+      "نظم المشرع الجزائري الشركة في قواعد القانون المدني (المادة 416 وما يليها)، وخصص لها في القانون التجاري الكتاب الخامس (المادة 544 وما يليها).",
+      "أهمية الموضوع: الشركة ليست مجرد عقد، بل هي المحرك الأساسي للاقتصاد، وتتمتع بامتيازات جبائية وتسهيلات عكس المؤسسة الفردية."
+    ]
+  },
+  concepts: {
+    title: "الطبيعة القانونية (عقد أم نظام؟)",
+    text: [
+      "الشركة عقد: حسب المادة 416 ق.م، الشركة عقد. هذا يجسد 'النظرية العقدية' حيث الأساس هو إرادة الأطراف. ولكن التصرف المنفرد (EURL) يشكل استثناءً على المفهوم العقدي.",
+      "الشركة نظام: الواقع يثبت أن القانون يضبط بشكل آمر شروط التكوين والتسيير. الشركاء ليسوا مجرد متعاقدين بل أعضاء في هيئة، وقرارات الأغلبية تسري على الأقلية.",
+      "موقف المشرع: جمع بين النظريتين. الشركة عقد في التأسيس (تراضي، أهلية)، ونظام في التسيير واكتساب الشخصية المعنوية (القيد)."
+    ]
+  },
+  snc_type: {
+    title: "مرحلة ما قبل الاستقلال وبناء الدولة (1962-1975)",
+    text: [
+      "ورثت الجزائر الترسانة القانونية الفرنسية (قانون 1867 و 1925) بموجب قانون 62-157 الذي مدد العمل بالقوانين الفرنسية ما لم تتعارض مع السيادة.",
+      "تميزت هذه المرحلة بالفراغ التشريعي الوطني والاعتماد على النصوص الموروثة حتى صدور القانون التجاري.",
+      "في 1975: صدر الأمر 75-59 المتضمن القانون التجاري الجزائري، الذي كرس شركة التضامن (SNC) كنموذج لشركات الأشخاص."
+    ]
+  },
+  sarl_type: {
+    title: "مرحلة الانفتاح الاقتصادي (1993-1996)",
+    text: [
+      "المرسوم التشريعي 93-08: عدل شركات المساهمة لتواكب اقتصاد السوق.",
+      "الأمر 96-27: أحدث ثورة قانونية باستحداث 'المؤسسة ذات الشخص الوحيد وذات المسؤولية المحدودة' (EURL).",
+      "شكل هذا خروجاً عن المفهوم التقليدي للشركة (عقد بين شخصين) وكرس النظرية النظامية وإرادة الشخص الواحد."
+    ]
+  },
+  spa_type: {
+    title: "مرحلة العصرنة والشركات الناشئة (2015-2022)",
+    text: [
+      "القانون 15-20: ألغى الحد الأدنى لرأسمال الشركة ذات المسؤولية المحدودة (SARL) لتشجيع إنشاء الشركات.",
+      "القانون 22-09 (2022): استحدث 'شركة المساهمة البسيطة' (SAS) التي تتميز بالمرونة وتناسب الشركات الناشئة (Startups)، حيث يمكن تأسيسها بشريك واحد ولا تتطلب رأسمال ضخم."
+    ]
+  },
+  application: {
+    title: "التمييز بين المدني والتجاري",
+    text: [
+      "نص المادة 544 تجاري: 'تعد شركات التضامن وشركات التوصية والشركات ذات المسؤولية المحدودة وشركات المساهمة، تجارية بحكم شكلها ومهما يكن موضوعها'.",
+      "المعيار الموضوعي: إذا لم تتخذ الشركة أحد الأشكال التجارية المذكورة، ننظر إلى موضوع نشاطها. إذا كان النشاط تجارياً (المادة 2) فهي تجارية (شركة واقع)، وإذا كان مدنياً فهي مدنية.",
+      "النتائج: الشركة التجارية تخضع لنظام الإفلاس وتكتسب صفة التاجر، بينما المدنية تخضع للقانون المدني."
+    ]
+  },
+  pillars: {
+    title: "أركان عقد الشركة",
+    text: [
+      "الأركان الموضوعية العامة: الرضا (خال من العيوب)، الأهلية (بلوغ 19 سنة للتاجر)، المحل (مشروع وغير مخالف للنظام العام)، السبب (الباعث الدافع).",
+      "الأركان الموضوعية الخاصة: 1. تعدد الشركاء (استثناء EURL و SAS). 2. تقديم الحصص (نقدية، عينية، أو عمل). 3. نية المشاركة (Affectio Societatis) وهي الرغبة في التعاون والمساواة وتحمل المخاطر، تميز الشركة عن عقد العمل.",
+      "الأركان الشكلية: الكتابة (عقد رسمي موثق) والشهر (القيد في السجل التجاري) لاكتساب الشخصية المعنوية."
+    ]
+  }
+};
+
+export const TIMELINE_DATA: TimelineEvent[] = [
+  {
+    id: 'snc_type',
+    year: '1975',
+    civilization: 'القانون التجاري (الأمر 75-59)',
+    title: 'التأسيس (SNC)',
+    description: 'صدور القانون التجاري الجزائري. كرس الشركات التقليدية (التضامن، المساهمة) في ظل اقتصاد موجه.',
+    icon: 'users',
+    principles: ['شركة التضامن (SNC) كنموذج', 'المسؤولية المطلقة', 'هيمنة القطاع العام']
+  },
+  {
+    id: 'sarl_type',
+    year: '1996',
+    civilization: 'تعديل EURL (الأمر 96-27)',
+    title: 'الانفتاح (SARL/EURL)',
+    description: 'استحداث الشركة ذات المسؤولية المحدودة بشخص وحيد (EURL) لمواكبة المبادرة الخاصة.',
+    icon: 'briefcase',
+    principles: ['استحداث EURL', 'نهاية فكرة "العقد" المطلقة', 'تشجيع الاستثمار الخاص']
+  },
+  {
+    id: 'spa_type',
+    year: '2022',
+    civilization: 'تعديل SAS (القانون 22-09)',
+    title: 'العصرنة (SAS)',
+    description: 'استحداث شركة المساهمة البسيطة (SAS) لدعم الشركات الناشئة واقتصاد المعرفة.',
+    icon: 'building',
+    principles: ['شركة المساهمة البسيطة', 'مرونة في التأسيس', 'مواكبة الشركات الناشئة']
+  }
+];
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  {
+    id: 1,
+    question: "في شركة التضامن (SNC)، إذا عجزت الشركة عن سداد ديونها:",
+    options: [
+      "يخسر الشركاء حصصهم فقط",
+      "تتدخل الدولة للمساعدة",
+      "يرجع الدائنون على الأموال الخاصة للشركاء",
+      "تسقط الديون"
+    ],
+    correctAnswer: 2,
+    explanation: "أحسنت! الشركاء في التضامن مسؤولون مسؤولية 'مطلقة وتضامنية' (المادة 551)، أي تمتد لأموالهم الخاصة."
+  },
+  {
+    id: 2,
+    question: "لماذا تعتبر الشركة ذات المسؤولية المحدودة (SARL) شركة مختلطة؟",
+    options: [
+      "لأنها تجمع بين طابع شركات الأشخاص (قلة الشركاء) وشركات الأموال (تحديد المسؤولية)",
+      "لأنها تمارس نشاطاً مدنياً وتجارياً في نفس الوقت",
+      "لأن الدولة تملك جزءاً من رأسمالها",
+      "لأنها لا تحتاج لرأس مال"
+    ],
+    correctAnswer: 0,
+    explanation: "صحيح! الـ SARL تأخذ من شركات الأموال 'تحديد المسؤولية بقدر الحصة'، ومن شركات الأشخاص 'القيود على دخول الغرباء' (Intuitu Personae)."
+  },
+  {
+    id: 3,
+    question: "ما هو الحد الأدنى للشركاء في شركة المساهمة (SPA)؟",
+    options: [
+      "شريكان (2)",
+      "سبعة شركاء (7)",
+      "خمسون شريكاً (50)",
+      "شريك واحد (1)"
+    ],
+    correctAnswer: 1,
+    explanation: "صحيح. المادة 592 تنص على أنه 'لا يمكن أن يقل عدد الشركاء عن سبعة'."
+  }
+];
+
+export const CLASSIFICATION_ITEMS = [
+  { id: 'c1', name: 'عيادة طبية (طبيبان)', type: 'civil', correctText: 'صحيح! الطب مهنة حرة (نشاط مدني) إلا إذا اتخذت شكل تجاري.' },
+  { id: 'c2', name: 'مخبزة (شراء وبيع)', type: 'commercial', correctText: 'صحيح! الشراء لأجل البيع والتحويل هو عمل تجاري بحسب الموضوع.' },
+  { id: 'c3', name: 'شركة مساهمة فلاحية', type: 'commercial', correctText: 'أحسنت! رغم أن الفلاحة مدنية، إلا أن شكل (مساهمة) يجعلها تجارية (م 544).' },
+  { id: 'c4', name: 'مكتب محاماة', type: 'civil', correctText: 'صحيح! المحاماة مهنة حرة مدنية.' },
+  { id: 'c5', name: 'شركة استيراد وتصدير', type: 'commercial', correctText: 'عمل تجاري بحت.' },
+  { id: 'c6', name: 'شركة ذات مسؤولية محدودة (SARL) للتعليم', type: 'commercial', correctText: 'صحيح! اتخذت شكل SARL فهي تجارية بحكم الشكل.' },
+];
+
+export const COMPARISON_DATA = [
+  { icon: Users, concept: 'الاعتبار (Basis)', ancient: 'شخصي (Intuitu Personae)', modern: 'مالي (Intuitu Pecuniae)' },
+  { icon: ShieldCheck, concept: 'المسؤولية', ancient: 'مطلقة وتضامنية', modern: 'محدودة بقدر الحصة' },
+  { icon: Scale, concept: 'تداول الحصص', ancient: 'ممنوع إلا برضا الجميع', modern: 'حرية تداول الأسهم' },
+];
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>مدخل للشركات التجارية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Tajawal', sans-serif;
+        background-color: #f8fafc;
+      }
+      /* Custom scrollbar for cleaner look */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1; 
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #cbd5e1; 
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8; 
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "vite": "https://aistudiocdn.com/vite@^7.2.4",
+    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom": "https://aistudiocdn.com/react-dom@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "framer-motion": "https://aistudiocdn.com/framer-motion@^12.23.24",
+    "lucide-react": "https://aistudiocdn.com/lucide-react@^0.555.0",
+    "d3": "https://aistudiocdn.com/d3@^7.9.0",
+    "recharts": "https://aistudiocdn.com/recharts@^3.5.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error("Could not find root element to mount to");
+}
+
+const root = ReactDOM.createRoot(rootElement);
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+{
+  "name": "commercial-companies-law",
+  "description": "Interactive lesson on Commercial Companies Law in Algeria",
+  "requestFramePermissions": []
+}
+{
+  "name": "commercial-companies-law",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "framer-motion": "^10.16.4",
+    "lucide-react": "^0.292.0",
+    "recharts": "^2.9.3",
+    "d3": "^7.8.5",
+    "clsx": "^2.0.0",
+    "tailwind-merge": "^2.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.37",
+    "@types/react-dom": "^18.2.15",
+    "@types/node": "^20.10.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.31",
+    "tailwindcss": "^3.3.5",
+    "typescript": "^5.2.2",
+    "vite": "^5.0.0"
+  }
+}
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+</div>
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/drive/1vV2wIoi5cM3EMXbBfl5svqnkhdqgwba7
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
+
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["./**/*"],
+  "exclude": ["node_modules", "dist"]
+}
+{
+  "compilerOptions": {
+    "composite": true,
+    "skipLibCheck": true,
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowSyntheticDefaultImports": true
+  },
+  "include": ["vite.config.ts"]
+}
+import React from 'react';
+
+export enum Stage {
+  INTRO = 'intro',
+  CONCEPTS = 'concepts',
+  HISTORY = 'history',
+  APPLICATION = 'application',
+  CONCLUSION = 'conclusion'
+}
+
+export interface TimelineEvent {
+  id: string;
+  year: string;
+  civilization: string;
+  title: string;
+  description: string;
+  icon: string;
+  principles: string[];
+}
+
+export interface QuizQuestion {
+  id: number;
+  question: string;
+  options: string[];
+  correctAnswer: number;
+  explanation: string;
+}
+
+export interface NavItem {
+  id: Stage;
+  label: string;
+  icon: React.ElementType;
+}
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  base: './', // Ensures assets are loaded correctly when opening index.html directly
+})
